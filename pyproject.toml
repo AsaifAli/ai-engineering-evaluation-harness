@@ -9,9 +9,9 @@ description = "Provider-free replay evaluation and optional third-party evaluati
 requires-python = ">=3.11"
 dependencies = [
   "fastapi==0.165.0",
-  "uvicorn[standard]==0.34.0",
-  "pydantic==2.10.6",
-  "httpx==0.28.1",
+  "uvicorn[standard]==0.55.0",
+  "pydantic==2.14.4",
+  "httpx==0.29.0",
   "psycopg[binary]>=3.2,<4",
   "upstash-redis>=1.4,<2",
 ]
@@ -20,7 +20,7 @@ dependencies = [
 eval-ragas = ["ragas>=0.4.4,<0.5"]
 eval-deepeval = ["deepeval>=4.3.6,<5"]
 eval-all = ["ragas>=0.4.4,<0.5", "deepeval>=4.3.6,<5"]
-test = ["pytest==9.0.3"]
+test = ["pytest==9.2.0"]
 
 [tool.setuptools.packages.find]
 include = ["app*", "evals*"]
