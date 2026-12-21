@@ -65,3 +65,24 @@ docker compose up --build
 ```
 
 The local dashboard is available at `http://localhost:8000`.
+
+## Coordinated remediation verification — 22 December 2026
+
+Latest inspected code/config commit: `896f3bcaf408da6313641d64de2c8be4d5565372`.
+
+Latest inspected GitHub Actions run: [CI run 50873229372](https://github.com/AsaifAli/ai-engineering-evaluation-harness/actions/runs/50873229372), successful.
+
+- Backend tests: **79 passed**, 2 warnings.
+- Deterministic replay evaluation for all configured targets: passed.
+
+The Render Blueprint now declares dedicated private ingestion secrets for EvidenceFlow, QuoteSense and FlowPilot. The matching project-specific token variables take precedence over the legacy JSON token map, which remains supported for compatibility. Source tests already cover all three project slugs and independent token authentication.
+
+This does not establish that live event ingestion has occurred. The historical 27 November check showed no live events for EvidenceFlow/QuoteSense and a browser-side dashboard hydration error.
+
+## Remaining production gates
+
+1. Set the three independent tokens in the hosted Harness and each producer service; no secrets were created or changed during this code pass.
+2. Send one synthetic content-free event from each producer and verify the accepted records appear under the correct project.
+3. Verify dashboard hydration in an ordinary browser.
+4. Provision/confirm persistent PostgreSQL for hosted event history and conduct a backup/restore drill. Local SQLite fallback is not durable across instance replacement.
+5. Keep synthetic replay scores distinct from live quality outcomes.
