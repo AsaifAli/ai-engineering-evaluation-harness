@@ -14,42 +14,48 @@ It does not provision PostgreSQL. Configure a managed database on Render for per
 
 Configure:
 
-- `DATABASE_URL` — recommended managed PostgreSQL connection string.
+- `DATABASE_URL` — recommended managed PostgreSQL connection string. Without it, hosted SQLite history is not durable across instance replacement.
 - `DB_SCHEMA=harness`.
-- `HUB_API_KEY` — optional operator key for manually triggering replay evaluation.
-- `HARNESS_INGEST_TOKENS_JSON` — JSON object with two distinct private values for `evidenceflow` and `quotesense`.
+- `HUB_API_KEY` — optional operator key for manually triggering deterministic replay evaluation.
+- `HARNESS_EVIDENCEFLOW_INGEST_TOKEN` — dedicated private token for EvidenceFlow.
+- `HARNESS_QUOTESENSE_INGEST_TOKEN` — dedicated private token for QuoteSense.
+- `HARNESS_FLOWPILOT_INGEST_TOKEN` — dedicated private token for FlowPilot.
 
-Generate independent random values locally:
+Generate three independent random values (run the command once per project):
 
 ```bash
 openssl rand -hex 32
 openssl rand -hex 32
+openssl rand -hex 32
 ```
 
-Set the values only in hosting environment settings. Do not commit secrets.
+Set each value only in hosting environment settings. The dedicated variables take precedence over the legacy `HARNESS_INGEST_TOKENS_JSON` map, which remains supported for backward compatibility. Do not commit secrets.
 
 ## Connected applications
 
-On EvidenceFlow and QuoteSense respectively, configure:
+Configure the matching project token in each service:
 
-```text
-EVALUATION_HARNESS_URL=https://ai-engineering-evaluation-harness.onrender.com
-EVALUATION_HARNESS_INGEST_TOKEN=<matching project-specific token>
-```
+| Application | Environment variable |
+|---|---|
+| EvidenceFlow | `EVALUATION_HARNESS_URL`, `EVALUATION_HARNESS_INGEST_TOKEN` |
+| QuoteSense | `EVALUATION_HARNESS_URL`, `EVALUATION_HARNESS_INGEST_TOKEN` |
+| FlowPilot | `EVALUATION_HARNESS_URL`, `EVALUATION_HARNESS_INGEST_TOKEN` |
+
+The URL is `https://ai-engineering-evaluation-harness.onrender.com`. Each application receives a different token matching its corresponding Harness secret. Never reuse one project's token for another project.
 
 The application clients send only bounded, content-free run metadata and numeric metrics. Telemetry is best-effort: missing tokens or a temporarily unavailable harness must not prevent the application workflow from completing.
 
 ## Live verification boundary
 
-The following checks were captured during the current repository audit:
+The following checks were recorded in the historical 27 November 2026 audit snapshot; they are not a fresh production acceptance result:
 
 - `/health` returned service status `ok`, version `4.0.0`.
 - `/ready` returned `ready` with database status `ok`.
-- `/api/application-summary` returned HTTP 200 data, but showed **zero live events** for both EvidenceFlow and QuoteSense.
+- `/api/application-summary` returned HTTP 200 data, but showed **zero live events** for EvidenceFlow and QuoteSense in that historical check.
 - `/api/ai-quality` returned stored replay-fixture runs for the two retained targets. These are synthetic reference measurements, not current live model accuracy or production application outcomes.
 - The root page HTML loaded, but its browser-side data widget displayed `Failed to fetch` in the inspection session even though the JSON APIs responded. Normal-browser dashboard hydration should be checked separately.
 
-Therefore, the harness service is live and its API is ready, but real application telemetry ingestion and ordinary-browser hydration are not yet verified.
+Therefore, that historical check established service reachability only. Re-run synthetic ingestion for all three applications and verify dashboard hydration in a normal authenticated browser before claiming production acceptance.
 
 ## Local development
 

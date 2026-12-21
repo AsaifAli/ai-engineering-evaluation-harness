@@ -20,3 +20,9 @@ services:
         sync: false
       - key: HARNESS_INGEST_TOKENS_JSON
         sync: false
+      - key: HARNESS_EVIDENCEFLOW_INGEST_TOKEN
+        sync: false
+      - key: HARNESS_QUOTESENSE_INGEST_TOKEN
+        sync: false
+      - key: HARNESS_FLOWPILOT_INGEST_TOKEN
+        sync: false
