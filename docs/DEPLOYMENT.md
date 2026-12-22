@@ -86,3 +86,12 @@ This does not establish that live event ingestion has occurred. The historical 2
 3. Verify dashboard hydration in an ordinary browser.
 4. Provision/confirm persistent PostgreSQL for hosted event history and conduct a backup/restore drill. Local SQLite fallback is not durable across instance replacement.
 5. Keep synthetic replay scores distinct from live quality outcomes.
+
+## Coordinated portfolio remediation — current code and CI — 22 December 2026
+
+Current main commit: `31f46cdd87175b59e62f6ea5af96fb504acb223a`.
+GitHub Actions: [CI run 50878193140](https://github.com/AsaifAli/ai-engineering-evaluation-harness/actions/runs/50878193140) — **passed, 79 passed, 2 warnings**. Deterministic replay evaluation for all configured targets also passed in the workflow.
+
+The Render Blueprint and producer documentation now name the three independent project secrets: `HARNESS_EVIDENCEFLOW_INGEST_TOKEN`, `HARNESS_QUOTESENSE_INGEST_TOKEN`, and `HARNESS_FLOWPILOT_INGEST_TOKEN`. Producer-side `EVALUATION_HARNESS_INGEST_TOKEN` settings are separate, best-effort credentials; event payloads remain bounded and content-free.
+
+**Still not production-accepted:** no fresh synthetic event has been confirmed from each hosted producer; browser dashboard hydration has not been revalidated in a normal browser; the deployment still needs persistent PostgreSQL confirmation and an isolated backup/restore drill. The local SQLite fallback remains non-durable across instance replacement. Do not treat replay fixtures as live application quality results.
